@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 
+import kotlin.math.ceil
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -109,7 +110,10 @@ fun priceSlider (
             .fillMaxWidth(0.9f)
     ) {
 
+        // format sitä varten että Text kentässä arvo näkyisi kahden desimaalin tarkkuudella
+        // "turhat" desimaalit karsitaan siis siten pois
         Text("Price (€) / kWh: ${"%.2f".format(KWHprice)}")
+
 
         // Korkein hinta Suomessa oli ainakin googlen mukaan n. 235 snt/kWh joten-
         // laitoin max arvoksi tuon 250 snt
@@ -118,11 +122,11 @@ fun priceSlider (
             value = KWHprice,
             onValueChange = onValueChange,
             valueRange = 0f..2.5f,
+
             // Piti laittaa n.s pykälän pienemmäksi koska muuten tuo hinta näkyy jostain syystä väärin
-            // Varmaan
             steps = 249
         )
-        Text(text = "%.2f".format(KWHprice))
+        Text(text = "${"%.2f".format(KWHprice)}")
     }
 }
 
@@ -134,7 +138,14 @@ fun electricityCostCalc(consumption: String, KWHprice: Float) {
     // consuptionValue muutetaan floatiksi koska OutlineTextField palauttaa Stringin
     val consumptionValue = consumption.toFloatOrNull() ?: 0f
 
-    val electricityCost = consumptionValue * KWHprice
+    // Piti kertoa ja jakaa 100, kos ceil taisi kääntää desimaaliarvon lähimpään kokonaislukuun?
+    // Tuli sen verran isoja arvoja
+    val centPrice = ceil(KWHprice * 100)
+    val roundedUpPrice = centPrice / 100
+
+
+
+    val electricityCost = consumptionValue * roundedUpPrice
 
     val vat = electricityCost * 0.10f
     val oldvat = electricityCost * 0.24f
